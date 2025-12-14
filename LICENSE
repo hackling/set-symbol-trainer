@@ -1,0 +1,16 @@
+MIT Set Symbol Quiz License
+
+Copyright (c) 2024
+
+This project is free, open source, and GPL-friendly. You can use it for commercial or open source projects, or whatever you want. It is published without any warranty, without even the implied warranty of merchantability or fitness for a particular purpose.
+
+## Individual licenses
+
+* **Set Symbol SVGs**: The set symbol SVG files in the `svg/` directory are from the Keyrune project (https://github.com/andrewgioia/keyrune) by Andrew Gioia and are distributed under GPL 3.0 License. The underlying symbols derive from Wizards of the Coast trademarks and are distributed to identify Wizards of the Coast products per their Marketing Material Policy.
+
+* **Code**: The HTML, CSS, and JavaScript code in this project is licensed under GPL 3.0 License to match the Keyrune project license.
+
+## Attribution
+
+Set symbols provided by Keyrune (https://github.com/andrewgioia/keyrune) by Andrew Gioia.
+Magic: The Gathering is a trademark of Wizards of the Coast LLC.

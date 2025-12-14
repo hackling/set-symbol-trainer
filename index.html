@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MTG Set Symbol Quiz</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            color: #fff;
+            padding: 20px;
+        }
+
+        .page-layout {
+            display: flex;
+            gap: 30px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .quiz-section {
+            flex: 0 0 500px;
+            max-width: 500px;
+        }
+
+        .history-section {
+            flex: 1;
+            min-width: 300px;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+            color: #e94560;
+        }
+
+        h2 {
+            font-size: 1.1rem;
+            color: #e94560;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .score-bar {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .score-item {
+            text-align: center;
+        }
+
+        .score-label {
+            font-size: 0.75rem;
+            color: #aaa;
+            text-transform: uppercase;
+        }
+
+        .score-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #e94560;
+        }
+
+        .symbol-container {
+            background: #fff;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 240px;
+            position: relative;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+
+        .symbol-container.fade-out {
+            opacity: 0;
+            transform: scale(0.95);
+        }
+
+        .symbol-container img {
+            width: 180px;
+            height: 180px;
+        }
+
+        .feedback-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 15px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .feedback-overlay.visible {
+            opacity: 1;
+        }
+
+        .feedback-overlay.correct {
+            background: rgba(46, 204, 113, 0.9);
+        }
+
+        .feedback-overlay.incorrect {
+            background: rgba(231, 76, 60, 0.9);
+        }
+
+        .feedback-text {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #fff;
+            text-transform: uppercase;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .set-code-display {
+            text-align: center;
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: #555;
+            margin-top: 12px;
+            letter-spacing: 3px;
+        }
+
+        .choices.fade-out {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+
+        .choices {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+
+        .choice-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            padding: 15px;
+            color: #fff;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: center;
+            min-height: 80px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .choice-btn:hover:not(:disabled) {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: #e94560;
+        }
+
+        .choice-btn:disabled {
+            cursor: not-allowed;
+        }
+
+        .choice-btn.correct {
+            background: rgba(46, 204, 113, 0.3);
+            border-color: #2ecc71;
+        }
+
+        .choice-btn.incorrect {
+            background: rgba(231, 76, 60, 0.3);
+            border-color: #e74c3c;
+        }
+
+        .next-btn {
+            width: 100%;
+            background: #e94560;
+            border: none;
+            border-radius: 10px;
+            padding: 15px 20px;
+            color: #fff;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: background 0.2s ease;
+        }
+
+        .next-btn:hover {
+            background: #d63050;
+        }
+
+        /* History Panel */
+        .history-panel {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 20px;
+            max-height: calc(100vh - 80px);
+            overflow-y: auto;
+        }
+
+        .history-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .history-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 12px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            border-left: 4px solid;
+        }
+
+        .history-item.correct {
+            border-left-color: #2ecc71;
+            background: rgba(46, 204, 113, 0.1);
+        }
+
+        .history-item.incorrect {
+            border-left-color: #e74c3c;
+            background: rgba(231, 76, 60, 0.1);
+        }
+
+        .history-symbol {
+            width: 36px;
+            height: 36px;
+            background: #fff;
+            border-radius: 6px;
+            padding: 4px;
+            flex-shrink: 0;
+        }
+
+        .history-symbol img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .history-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .history-name {
+            font-size: 0.9rem;
+            font-weight: 500;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .history-meta {
+            font-size: 0.75rem;
+            color: #888;
+        }
+
+        .history-code {
+            font-weight: 600;
+            color: #aaa;
+        }
+
+        .history-empty {
+            color: #666;
+            text-align: center;
+            padding: 30px;
+            font-style: italic;
+        }
+
+        /* Milestone Popup */
+        .milestone-popup {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            border: 3px solid #e94560;
+            border-radius: 20px;
+            padding: 30px;
+            text-align: center;
+            z-index: 100;
+            display: none;
+            min-width: 280px;
+        }
+
+        .milestone-popup.visible {
+            display: block;
+        }
+
+        .milestone-title {
+            font-size: 1.5rem;
+            color: #e94560;
+            margin-bottom: 15px;
+        }
+
+        .milestone-score {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .milestone-details {
+            color: #aaa;
+            margin-bottom: 20px;
+        }
+
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 99;
+            display: none;
+        }
+
+        .overlay.visible {
+            display: block;
+        }
+
+        .streak {
+            color: #f39c12;
+        }
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            .page-layout {
+                flex-direction: column;
+            }
+
+            .quiz-section {
+                flex: none;
+                max-width: 100%;
+            }
+
+            .history-section {
+                min-width: 0;
+            }
+
+            .history-panel {
+                max-height: 300px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="page-layout">
+        <div class="quiz-section">
+            <h1>MTG Set Symbol Quiz</h1>
+
+            <div class="score-bar">
+                <div class="score-item">
+                    <div class="score-label">Score</div>
+                    <div class="score-value" id="score">0</div>
+                </div>
+                <div class="score-item">
+                    <div class="score-label">Question</div>
+                    <div class="score-value" id="question-num">1</div>
+                </div>
+                <div class="score-item">
+                    <div class="score-label">Streak</div>
+                    <div class="score-value streak" id="streak">0</div>
+                </div>
+            </div>
+
+            <div class="symbol-container">
+                <img id="symbol-img" src="" alt="Set Symbol">
+                <div class="set-code-display" id="set-code-display"></div>
+                <div class="feedback-overlay" id="feedback-overlay">
+                    <span class="feedback-text" id="feedback-text">Correct!</span>
+                </div>
+            </div>
+
+            <div class="choices" id="choices">
+                <button class="choice-btn"></button>
+                <button class="choice-btn"></button>
+                <button class="choice-btn"></button>
+                <button class="choice-btn"></button>
+            </div>
+
+        </div>
+
+        <div class="history-section">
+            <div class="history-panel">
+                <h2>Question History</h2>
+                <div class="history-list" id="history-list">
+                    <div class="history-empty">Answer questions to see your history</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="overlay" id="overlay"></div>
+    <div class="milestone-popup" id="milestone-popup">
+        <div class="milestone-title">Progress Report</div>
+        <div class="milestone-score" id="milestone-score">8/10</div>
+        <div class="milestone-details" id="milestone-details">80% correct</div>
+        <button class="next-btn visible" id="milestone-continue">Continue</button>
+    </div>
+
+    <script>
+        let sets = {};
+        let setKeys = [];
+        let currentSet = null;
+        let score = 0;
+        let questionNum = 0;
+        let streak = 0;
+        let lastMilestone = 0;
+        let answered = false;
+        let history = [];
+
+        async function loadSets() {
+            try {
+                const response = await fetch('sets.json');
+                sets = await response.json();
+                setKeys = Object.keys(sets);
+                startQuiz();
+            } catch (error) {
+                console.error('Failed to load sets:', error);
+                document.querySelector('.symbol-container').innerHTML =
+                    '<p style="color: #e74c3c;">Failed to load set data. Please refresh.</p>';
+            }
+        }
+
+        function shuffle(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        function getRandomSets(count, exclude = null) {
+            const available = setKeys.filter(k => k !== exclude);
+            return shuffle(available).slice(0, count);
+        }
+
+        function startQuiz() {
+            nextQuestion();
+        }
+
+        function nextQuestion() {
+            answered = false;
+            questionNum++;
+
+            // Check for milestone
+            if (questionNum > 1 && (questionNum - 1) % 10 === 0 && (questionNum - 1) > lastMilestone) {
+                showMilestone();
+                return;
+            }
+
+            // Select random set for question
+            currentSet = setKeys[Math.floor(Math.random() * setKeys.length)];
+
+            // Get 3 wrong answers
+            const wrongAnswers = getRandomSets(3, currentSet);
+
+            // Create choices array and shuffle
+            const choices = shuffle([currentSet, ...wrongAnswers]);
+
+            // Update UI
+            document.getElementById('question-num').textContent = questionNum;
+            document.getElementById('symbol-img').src = `svg/${currentSet}.svg`;
+
+            const choiceBtns = document.querySelectorAll('.choice-btn');
+            choiceBtns.forEach((btn, i) => {
+                btn.textContent = sets[choices[i]];
+                btn.dataset.setCode = choices[i];
+                btn.className = 'choice-btn';
+                btn.disabled = false;
+            });
+
+            // Show set code under symbol
+            document.getElementById('set-code-display').textContent = currentSet.toUpperCase();
+
+            // Hide feedback overlay
+            const feedbackOverlay = document.getElementById('feedback-overlay');
+            feedbackOverlay.classList.remove('visible', 'correct', 'incorrect');
+        }
+
+        function addToHistory(setCode, isCorrect) {
+            history.unshift({
+                questionNum: questionNum,
+                setCode: setCode,
+                setName: sets[setCode],
+                correct: isCorrect
+            });
+
+            renderHistory();
+        }
+
+        function renderHistory() {
+            const historyList = document.getElementById('history-list');
+
+            if (history.length === 0) {
+                historyList.innerHTML = '<div class="history-empty">Answer questions to see your history</div>';
+                return;
+            }
+
+            historyList.innerHTML = history.map(item => `
+                <div class="history-item ${item.correct ? 'correct' : 'incorrect'}">
+                    <div class="history-symbol">
+                        <img src="svg/${item.setCode}.svg" alt="${item.setName}">
+                    </div>
+                    <div class="history-info">
+                        <div class="history-name">${item.setName}</div>
+                        <div class="history-meta"><span class="history-code">${item.setCode.toUpperCase()}</span> · #${item.questionNum}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function showFeedback(isCorrect) {
+            const feedbackOverlay = document.getElementById('feedback-overlay');
+            const feedbackText = document.getElementById('feedback-text');
+
+            feedbackOverlay.classList.remove('correct', 'incorrect');
+            feedbackOverlay.classList.add(isCorrect ? 'correct' : 'incorrect');
+            feedbackText.textContent = isCorrect ? 'Correct!' : 'Wrong!';
+            feedbackOverlay.classList.add('visible');
+        }
+
+        function handleChoice(event) {
+            if (answered) return;
+            answered = true;
+
+            const selectedBtn = event.target;
+            const selectedCode = selectedBtn.dataset.setCode;
+            const isCorrect = selectedCode === currentSet;
+
+            if (isCorrect) {
+                score++;
+                streak++;
+                selectedBtn.classList.add('correct');
+            } else {
+                streak = 0;
+                selectedBtn.classList.add('incorrect');
+                // Highlight correct answer
+                document.querySelectorAll('.choice-btn').forEach(btn => {
+                    if (btn.dataset.setCode === currentSet) {
+                        btn.classList.add('correct');
+                    }
+                });
+            }
+
+            // Disable all buttons
+            document.querySelectorAll('.choice-btn').forEach(btn => {
+                btn.disabled = true;
+            });
+
+            // Update score display
+            document.getElementById('score').textContent = score;
+            document.getElementById('streak').textContent = streak;
+
+            // Show feedback
+            showFeedback(isCorrect);
+
+            // Add to history
+            addToHistory(currentSet, isCorrect);
+
+            // Auto-advance with animation (longer delay for wrong answers to review)
+            const delay = isCorrect ? 800 : 1500;
+            setTimeout(() => {
+                document.querySelector('.symbol-container').classList.add('fade-out');
+                document.getElementById('choices').classList.add('fade-out');
+
+                setTimeout(() => {
+                    nextQuestion();
+                    document.querySelector('.symbol-container').classList.remove('fade-out');
+                    document.getElementById('choices').classList.remove('fade-out');
+                }, 300);
+            }, delay);
+        }
+
+        function showMilestone() {
+            lastMilestone = questionNum - 1;
+
+            document.getElementById('milestone-score').textContent = `${score}/${lastMilestone}`;
+            const percentage = Math.round((score / lastMilestone) * 100);
+            document.getElementById('milestone-details').textContent = `${percentage}% correct overall`;
+
+            document.getElementById('overlay').classList.add('visible');
+            document.getElementById('milestone-popup').classList.add('visible');
+        }
+
+        function hideMilestone() {
+            document.getElementById('overlay').classList.remove('visible');
+            document.getElementById('milestone-popup').classList.remove('visible');
+            nextQuestion();
+        }
+
+        // Event listeners
+        document.getElementById('choices').addEventListener('click', (e) => {
+            if (e.target.classList.contains('choice-btn')) {
+                handleChoice(e);
+            }
+        });
+
+        document.getElementById('milestone-continue').addEventListener('click', hideMilestone);
+        document.getElementById('overlay').addEventListener('click', hideMilestone);
+
+        // Start the quiz
+        loadSets();
+    </script>
+</body>
+</html>
